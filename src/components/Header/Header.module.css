@@ -1,0 +1,137 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--ll-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.logo {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.brandName {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--ll-green-900);
+}
+
+.brandCity {
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ll-ink-soft);
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 2px solid var(--ll-green);
+  border-radius: var(--radius-md);
+  background-color: var(--ll-white);
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  background-color: var(--ll-cream);
+}
+
+.menuIcon,
+.menuIcon::before,
+.menuIcon::after {
+  display: block;
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--ll-green-900);
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.menuIcon {
+  position: relative;
+}
+
+.menuIcon::before,
+.menuIcon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+
+.menuIcon::before {
+  top: -7px;
+}
+
+.menuIcon::after {
+  top: 7px;
+}
+
+.menuIcon[data-open='true'] {
+  background-color: transparent;
+}
+
+.menuIcon[data-open='true']::before {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menuIcon[data-open='true']::after {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.accentBar {
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--ll-green) 0 45%,
+    var(--ll-yellow) 45% 70%,
+    var(--ll-salmon) 70% 100%
+  );
+}
+
+.nav {
+  flex-basis: 100%;
+}
+
+@media (min-width: 48rem) {
+  .menuButton {
+    display: none;
+  }
+
+  .nav {
+    flex-basis: auto;
+  }
+}

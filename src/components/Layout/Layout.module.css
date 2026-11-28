@@ -1,0 +1,16 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--ll-white);
+}
+
+.main {
+  flex: 1 1 auto;
+}
+
+/* The main region is focused programmatically after navigation; it does not
+   need a visible outline because it is not an interactive control. */
+.main:focus {
+  outline: none;
+}
