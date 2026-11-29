@@ -346,9 +346,17 @@ Mobile-first CSS with a single breakpoint system (`48rem` / `64rem`) driven by t
 ## Testing
 
 ```bash
-npm test              # 112 assertions run once
+npm test              # all 112 tests, single run
 npm run test:watch    # interactive watch mode
 npm run test:coverage # same run + V8 coverage report in coverage/
+```
+
+Narrowing a run (everything after `--` is forwarded to Vitest):
+
+```bash
+npm test -- src/utils/validation.test.js   # one file -> 49 tests
+npm test -- -t "error summary"             # only tests whose name matches
+npm test -- --reporter=verbose             # one line per test
 ```
 
 The suite runs in `jsdom` with `@testing-library/react`, `@testing-library/jest-dom` and
@@ -357,8 +365,8 @@ an injected implementation, so the tests exercise the real code paths.
 
 | Test file | Tests | What it covers |
 | --- | --- | --- |
-| `src/utils/validation.test.js` | 38 cases | Local date formatting/parsing (including `2026-02-31`), the 90-day window, name/email/date/time/guest rules, optional fields, whole-form validation and payload normalisation. |
-| `src/utils/bookingAPI.test.js` | 15 cases | Slot grid shape, deterministic per-date availability, malformed/past/out-of-window dates, same-day lead time, closing time, `submitAPI` accept/reject paths and `cancelAPI`. |
+| `src/utils/validation.test.js` | 49 cases | Local date formatting/parsing (including `2026-02-31`), the 90-day window, name/email/date/time/guest rules, optional fields, whole-form validation and payload normalisation. |
+| `src/utils/bookingAPI.test.js` | 21 cases | Slot grid shape, deterministic per-date availability, malformed/past/out-of-window dates, same-day lead time, closing time, `submitAPI` accept/reject paths and `cancelAPI`. |
 | `src/hooks/useAvailableTimes.test.js` | 12 cases | `initializeTimes` (injected API, default API, throwing API), `updateTimes` reducer (replace, empty, unknown action), and the hook (initial load, date change, error handling, error recovery). |
 | `src/components/BookingForm/BookingForm.test.jsx` | 12 cases | Label association, slot options, `min`/`max` date bounds, empty submit → focused error summary with links, blur validation, quiet untouched fields, successful payload, busy state, API rejection, date change clearing the time, no-availability notice, character counter. |
 | `src/components/Header/Header.test.jsx` | 6 cases | Labelled navigation landmark, accessible logo link, `aria-current`, `aria-expanded`/`aria-controls` toggle, Escape-to-close, close on navigation. |
