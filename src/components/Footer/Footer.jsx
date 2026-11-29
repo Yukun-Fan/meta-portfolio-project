@@ -19,7 +19,7 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={`container ${styles.inner}`}>
         <div className={styles.brandColumn}>
-          <img src={logo} alt="" width="56" height="56" />
+          <img src={logo} alt="Little Lemon" width="56" height="56" />
           <p className={styles.tagline}>
             Family owned Mediterranean restaurant serving fresh, seasonal food in the heart of
             Chicago.

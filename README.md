@@ -322,7 +322,8 @@ Targeted at WCAG 2.1 AA. Highlights:
 - **Colour and motion**: text/background pairs meet contrast targets, focus styles are visible, and all
   transitions are disabled under `prefers-reduced-motion: reduce`.
 - **Images**: meaningful images have descriptive `alt` text; decorative ones use `alt=""` (the header
-  and footer logos are decorative because the adjacent text already names the restaurant).
+  logo is decorative because the adjacent wordmark already names the restaurant, while the footer logo
+  carries `alt="Little Lemon"` because that column has no wordmark).
 - Star ratings are announced as "Rated 4 out of 5 stars" while the star glyphs are `aria-hidden`.
 
 ---
