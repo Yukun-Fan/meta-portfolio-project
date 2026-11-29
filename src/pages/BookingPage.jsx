@@ -1,43 +1,43 @@
 import { useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import AvailabilityError from '../components/AvailabilityError/AvailabilityError.jsx';
 import BookingForm from '../components/BookingForm/BookingForm.jsx';
-import ConfirmedBooking from '../components/ConfirmedBooking/ConfirmedBooking.jsx';
 import useAvailableTimes from '../hooks/useAvailableTimes.js';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 import { submitAPI } from '../utils/bookingAPI.js';
+import { saveBooking } from '../utils/bookingStorage.js';
 import { PHONE_NUMBER, toISODate } from '../utils/validation.js';
 import styles from './BookingPage.module.css';
 
 /**
  * The reservation page.
  *
- * It owns the two pieces of state the form cannot own itself:
- * - the available slots (a reducer driven by the selected date, so the list is
- *   refreshed through `fetchAPI` whenever the guest picks another day);
- * - the confirmed booking, which replaces the form with the success screen.
+ * It owns the availability state (a reducer driven by the selected date, so the
+ * slot list is refreshed through `fetchAPI` whenever the guest picks another
+ * day) and it is the only place that talks to `submitAPI`. A successful booking
+ * is persisted and handed over to `/reservations/confirmed`, which renders the
+ * success screen from that record.
  */
 export default function BookingPage() {
   const [initialDate] = useState(() => toISODate());
-  const { availableTimes, changeDate, error: loadError } = useAvailableTimes(initialDate);
-  const [confirmedBooking, setConfirmedBooking] = useState(null);
+  const { availableTimes, changeDate, reload, error: loadError } = useAvailableTimes(initialDate);
+  const navigate = useNavigate();
 
-  useDocumentTitle(confirmedBooking ? 'Booking confirmed' : 'Reserve a table');
+  useDocumentTitle('Reserve a table');
 
-  const handleSubmit = useCallback(async (payload) => {
-    const accepted = await submitAPI(payload);
-    if (accepted) {
-      setConfirmedBooking(payload);
-    }
-    return accepted;
-  }, []);
+  const handleSubmit = useCallback(
+    async (payload) => {
+      const accepted = await submitAPI(payload);
 
-  const handleBookAnother = useCallback(() => {
-    setConfirmedBooking(null);
-    changeDate(initialDate);
-  }, [changeDate, initialDate]);
+      if (accepted) {
+        saveBooking(payload);
+        navigate('/reservations/confirmed');
+      }
 
-  if (confirmedBooking) {
-    return <ConfirmedBooking booking={confirmedBooking} onBookAnother={handleBookAnother} />;
-  }
+      return accepted;
+    },
+    [navigate],
+  );
 
   return (
     <div className={`container ${styles.page}`}>
@@ -54,14 +54,11 @@ export default function BookingPage() {
             </p>
           </header>
 
-          {loadError ? (
-            <p className={styles.loadError} role="alert">
-              {loadError}
-            </p>
-          ) : null}
+          {loadError ? <AvailabilityError message={loadError} onRetry={reload} /> : null}
 
           <BookingForm
             availableTimes={availableTimes}
+            availabilityFailed={Boolean(loadError)}
             initialDate={initialDate}
             onDateChange={changeDate}
             onSubmit={handleSubmit}

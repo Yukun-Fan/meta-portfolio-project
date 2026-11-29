@@ -63,6 +63,7 @@ const NETWORK_ERROR =
  */
 export default function BookingForm({
   availableTimes = [],
+  availabilityFailed = false,
   initialDate = toISODate(),
   onDateChange,
   onSubmit,
@@ -221,7 +222,13 @@ export default function BookingForm({
             hint={noSlots ? undefined : 'Availability updates whenever you change the date.'}
             required
           >
-            <option value="">{noSlots ? 'No tables available' : 'Select a time'}</option>
+            <option value="">
+              {noSlots
+                ? availabilityFailed
+                  ? 'Times unavailable'
+                  : 'No tables available'
+                : 'Select a time'}
+            </option>
             {availableTimes.map((time) => (
               <option key={time} value={time}>
                 {formatTimeLabel(time)}
@@ -263,7 +270,15 @@ export default function BookingForm({
           </SelectField>
         </div>
 
-        {noSlots && selectedDateLabel ? (
+        {/* Live region: announces the refreshed availability after a date change. */}
+        {!noSlots && selectedDateLabel ? (
+          <p className={styles.slotCount} role="status">
+            {availableTimes.length} {availableTimes.length === 1 ? 'time' : 'times'} available on{' '}
+            {selectedDateLabel}.
+          </p>
+        ) : null}
+
+        {noSlots && selectedDateLabel && !availabilityFailed ? (
           <p className={styles.notice} role="status">
             Sorry &mdash; we have no tables left on {selectedDateLabel}. Please choose another day.
           </p>
@@ -342,6 +357,8 @@ export default function BookingForm({
 
 BookingForm.propTypes = {
   availableTimes: PropTypes.arrayOf(PropTypes.string),
+  /** `true` when the availability request failed, so "no tables left" is not claimed. */
+  availabilityFailed: PropTypes.bool,
   initialDate: PropTypes.string,
   onDateChange: PropTypes.func,
   onSubmit: PropTypes.func,

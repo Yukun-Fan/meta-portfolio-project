@@ -1,0 +1,18 @@
+{
+  "name": "Little Lemon - Table booking",
+  "short_name": "Little Lemon",
+  "description": "Reserve a table at Little Lemon, a family owned Mediterranean restaurant in Chicago.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#495e57",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

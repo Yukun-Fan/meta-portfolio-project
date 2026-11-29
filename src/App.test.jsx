@@ -1,8 +1,20 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import App from './App.jsx';
+import { fetchAPI } from './utils/bookingAPI.js';
+import { addDays, toISODate } from './utils/validation.js';
+
+const BOOKING_DATE = (() => {
+  for (let offset = 7; offset <= 14; offset += 1) {
+    const iso = toISODate(addDays(new Date(), offset));
+    if (fetchAPI(iso).length > 0) {
+      return iso;
+    }
+  }
+  throw new Error('No bookable date found inside the booking window.');
+})();
 
 function renderApp(initialPath = '/') {
   const user = userEvent.setup();
@@ -30,6 +42,16 @@ describe('App routing', () => {
     renderApp('/reservations');
 
     expect(screen.getByRole('heading', { level: 1, name: /reserve a table/i })).toBeInTheDocument();
+  });
+
+  it('sends a guest without a stored booking from the confirmation URL back to the form', () => {
+    window.sessionStorage.clear();
+    renderApp('/reservations/confirmed');
+
+    expect(screen.getByRole('heading', { level: 1, name: /reserve a table/i })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /your table is confirmed/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows the not-found page for an unknown route', () => {
@@ -62,6 +84,24 @@ describe('App routing', () => {
       'aria-current',
       'page',
     );
+  });
+
+  it('takes the guest to the confirmation route and moves focus to its heading', async () => {
+    window.sessionStorage.clear();
+    const user = renderApp('/reservations');
+    const [slot] = fetchAPI(BOOKING_DATE);
+
+    fireEvent.change(screen.getByLabelText(/choose date/i), { target: { value: BOOKING_DATE } });
+    fireEvent.change(screen.getByLabelText(/choose time/i), { target: { value: slot } });
+
+    await user.type(screen.getByLabelText(/first name/i), 'Taylor');
+    await user.type(screen.getByLabelText(/last name/i), 'Reid');
+    await user.type(screen.getByLabelText(/email/i), 'taylor@example.com');
+    await user.click(screen.getByRole('button', { name: /make your reservation/i }));
+
+    const heading = await screen.findByRole('heading', { name: /your table is confirmed/i });
+    expect(heading).toHaveFocus();
+    expect(document.title).toBe('Booking confirmed | Little Lemon');
   });
 
   it('sets a descriptive document title per page', () => {

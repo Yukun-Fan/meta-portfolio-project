@@ -12,18 +12,19 @@ and includes an automated test suite.
 ## Table of contents
 
 1. [Features](#features)
-2. [Tech stack](#tech-stack)
-3. [Getting started](#getting-started)
-4. [Available scripts](#available-scripts)
-5. [Project structure](#project-structure)
-6. [How the booking flow works](#how-the-booking-flow-works)
-7. [Validation rules](#validation-rules)
-8. [Accessibility](#accessibility)
-9. [Responsive design](#responsive-design)
-10. [Testing](#testing)
-11. [Capstone rubric mapping](#capstone-rubric-mapping)
-12. [Known limitations](#known-limitations)
-13. [License](#license)
+2. [Metadata and social previews](#metadata-and-social-previews)
+3. [Tech stack](#tech-stack)
+4. [Getting started](#getting-started)
+5. [Available scripts](#available-scripts)
+6. [Project structure](#project-structure)
+7. [How the booking flow works](#how-the-booking-flow-works)
+8. [Validation rules](#validation-rules)
+9. [Accessibility](#accessibility)
+10. [Responsive design](#responsive-design)
+11. [Testing](#testing)
+12. [Capstone rubric mapping](#capstone-rubric-mapping)
+13. [Known limitations](#known-limitations)
+14. [License](#license)
 
 ---
 
@@ -61,6 +62,14 @@ and includes an automated test suite.
   details, "what happens next" guidance, a cancel action and a "Book another table" restart that
   resets the form.
 - A "Good to know" aside (opening hours, cancellation policy, phone fallback for large parties).
+- **The confirmation is a real route** (`/reservations/confirmed`). The accepted booking is written
+  to `sessionStorage`, so a refresh, a bookmark or the back/forward buttons keep showing it; the
+  record is cleared by "Book another table" and after a cancellation, and the route redirects to the
+  form when there is nothing to show.
+- **Recoverable availability**: when `fetchAPI` throws, an alert banner with a "Try loading the
+  times again" button retries the same date, so the guest keeps everything they typed.
+- A polite live region announces the refreshed slots ("6 times available on Sunday, November 29,
+  2026."), which helps screen-reader users notice that the date change worked.
 
 ### Developer experience
 
@@ -69,6 +78,35 @@ and includes an automated test suite.
 - Vitest + React Testing Library + jest-dom + user-event, with V8 coverage.
 - PropTypes on every component that accepts props.
 - Per-route `document.title` updates.
+- Open Graph / Twitter metadata, `robots.txt` and a web app manifest (see the metadata section).
+
+---
+
+## Metadata and social previews
+
+`index.html` carries everything a shared link needs: a description, an author, the canonical URL,
+Open Graph tags (`og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:image` plus
+`width`/`height`/`alt`) and Twitter `summary_large_image` tags. `public/robots.txt` and
+`public/site.webmanifest` complete the document shell.
+
+`og:url` and `og:image` must be **absolute**, but the deployment URL is not known while the markup
+is written. The document therefore uses a `%SITE_URL%` placeholder that a small Vite plugin
+(`little-lemon:site-url` in `vite.config.js`) fills in for both `vite dev` and `vite build`:
+
+```bash
+# .env.local (or the environment of the hosting provider / CI job)
+VITE_SITE_URL=https://your-deployment.example
+```
+
+- `src/utils/siteUrl.js` normalises the value: it adds `https://` when the scheme is missing, trims a
+  trailing slash, keeps a sub-path for project pages, and rejects anything that is not http(s). When
+  the variable is missing it falls back to `http://localhost:5173` and `npm run build` prints a
+  warning, so a half-configured preview cannot ship silently.
+- `public/og-image.png` is a 1200x630 card (matching `og:image:width` / `og:image:height`). Its source
+  is `tools/og-image.html`; regenerate it with `chrome --headless --hide-scrollbars
+  --window-size=1200,630 --screenshot=public/og-image.png tools/og-image.html`.
+- The tags are static and shared by every route, because the app is a client-rendered SPA (see
+  *Known limitations*).
 
 ---
 
@@ -148,48 +186,52 @@ Because the app uses `BrowserRouter`, a static host must rewrite unknown paths t
 
 ```text
 meta-portfolio-project/
-├── index.html                  # HTML shell: meta tags, fonts, favicon, #root
-├── vite.config.js              # Vite + Vitest configuration
-├── eslint.config.js            # ESLint flat config
-├── public/
-│   └── favicon.svg
-└── src/
-    ├── main.jsx                # Entry point: StrictMode + BrowserRouter
-    ├── App.jsx                 # Route table (layout route + 3 pages)
-    ├── setupTests.js           # jest-dom matchers + cleanup
-    ├── assets/                 # 6 hand-written SVG illustrations
-    │   ├── logo.svg
-    │   ├── hero-dish.svg
-    │   ├── dish-greek-salad.svg
-    │   ├── dish-bruschetta.svg
-    │   ├── dish-lemon-dessert.svg
-    │   └── about-chefs.svg
-    ├── components/
-    │   ├── Layout/             # Skip link, header, <main>, footer
-    │   ├── Header/             # Brand + responsive menu button (+ test)
-    │   ├── Nav/                # Main navigation (NavLink, aria-current)
-    │   ├── Hero/               # Home hero section
-    │   ├── Specials/           # Weekly specials cards
-    │   ├── Testimonials/       # Guest reviews
-    │   ├── About/              # Restaurant story + hours
-    │   ├── Footer/             # Doormat navigation, contact, socials
-    │   ├── FormField/          # TextField, TextAreaField, SelectField
-    │   ├── ErrorSummary/       # role="alert" summary with field links
-    │   ├── BookingForm/        # Reservation form (+ test)
-    │   └── ConfirmedBooking/   # Success screen, reference, cancel action
-    ├── hooks/
-    │   ├── useAvailableTimes.js      # initializeTimes + updateTimes (+ test)
-    │   └── useDocumentTitle.js       # Per-route document.title
-    ├── pages/
-    │   ├── Home.jsx
-    │   ├── BookingPage.jsx           # Owns availability + confirmed booking (+ test)
-    │   └── NotFound.jsx
-    ├── styles/
-    │   ├── variables.css       # Design tokens (colour, spacing, typography)
-    │   └── global.css          # Reset, app shell, typography, buttons, utilities
-    └── utils/
-        ├── validation.js             # Pure validators, date/time helpers (+ test)
-        └── bookingAPI.js             # fetchAPI / submitAPI / cancelAPI (+ test)
+  index.html                  # HTML shell: meta tags, social previews, fonts, #root
+  vite.config.js              # Vite + Vitest config + the site-url plugin
+  .env.example                # VITE_SITE_URL template (canonical + social URLs)
+  eslint.config.js            # ESLint flat config
+  tools/
+    og-image.html             # Source of public/og-image.png (1200x630 card)
+  public/
+    favicon.svg
+    og-image.png              # Social preview card used by og:image / twitter:image
+    robots.txt
+    site.webmanifest          # PWA manifest (name, colours, icon)
+  src/
+    main.jsx                  # Entry point: StrictMode + BrowserRouter
+    App.jsx                   # Route table (layout route + 4 pages)
+    setupTests.js             # jest-dom matchers + cleanup
+    assets/                   # 6 hand-written SVG illustrations
+    components/
+      Layout/                 # Skip link, header, <main>, footer
+      Header/                 # Brand + responsive menu button (+ test)
+      Nav/                    # Main navigation (NavLink, aria-current)
+      Hero/                   # Home hero section
+      Specials/               # Weekly specials cards
+      Testimonials/           # Guest reviews
+      About/                  # Restaurant story + opening hours
+      Footer/                 # Doormat navigation, contact, socials
+      BookingForm/            # Booking form and its validation UI (+ test)
+      ConfirmedBooking/       # Success screen with the cancel action
+      ErrorSummary/           # GOV.UK-style error summary
+      FormField/              # Label/hint/error plumbing for every control
+      AvailabilityError/      # Alert banner with a retry button (+ test)
+    hooks/
+      useAvailableTimes.js    # useReducer slot state, date tracking, reload (+ test)
+      useDocumentTitle.js     # Per-route document.title
+    pages/
+      Home.jsx
+      BookingPage.jsx         # Availability + submit (+ test)
+      ConfirmedBookingPage.jsx # /reservations/confirmed route (+ test)
+      NotFound.jsx
+    styles/
+      variables.css           # Design tokens (colour, spacing, typography)
+      global.css              # Reset, app shell, typography, buttons, utilities
+    utils/
+      validation.js           # Pure validators, date/time helpers (+ test)
+      bookingAPI.js           # fetchAPI / submitAPI / cancelAPI (+ test)
+      bookingStorage.js       # sessionStorage record for the confirmation (+ test)
+      siteUrl.js              # Canonical/social URL normalisation (+ test)
 ```
 
 Every component folder keeps its JSX and its CSS module together; pages own data and pass it down to
@@ -200,21 +242,34 @@ presentational components.
 ## How the booking flow works
 
 ```text
-BookingPage
-├── useAvailableTimes(initialDate)      -> { availableTimes, changeDate, error }
-│     └── useReducer(updateTimes, …, initializeTimes)  -> fetchAPI(date)
-├── BookingForm
-│     ├── local state: values, touched, submitAttempted, isSubmitting, submitError
-│     ├── validateBooking(values, { availableTimes, today })   (runs every render)
-│     └── onSubmit(toBookingPayload(values))
-└── ConfirmedBooking                    -> shown instead of the form once accepted
-      └── submitAPI / cancelAPI results
+/reservations  (BookingPage)
+  useAvailableTimes(initialDate)  -> { availableTimes, changeDate, reload, date, error }
+    useReducer(updateTimes, initializeTimes)  -> fetchAPI(date)
+  BookingForm
+    local state: values, touched, submitAttempted, isSubmitting, submitError
+    validateBooking(values, { availableTimes, today })   (runs every render)
+    onSubmit(toBookingPayload(values))
+  submitAPI(payload) accepted
+    -> saveBooking(payload)     (sessionStorage, key little-lemon:last-booking)
+    -> navigate("/reservations/confirmed")
+
+/reservations/confirmed  (ConfirmedBookingPage)
+  loadBooking()  -> ConfirmedBooking   [or <Navigate to="/reservations" replace> when empty]
 ```
 
 ### Who owns what
 
 - **`BookingPage`** owns the two things a form cannot own itself: the slot list (reducer driven by the
-  selected date) and the confirmed booking (which replaces the form with the success screen).
+  selected date, with a `reload` retry) and the `submitAPI` call. On success it stores the payload and
+  navigates to `/reservations/confirmed`.
+- **`ConfirmedBookingPage`** reads that stored record and renders `ConfirmedBooking`; an empty record
+  (shared link, or after "Book another table") redirects to the form with `<Navigate replace>`.
+- **`AvailabilityError`** sits above the form when the slot request fails. `BookingPage` also passes
+  `availabilityFailed` to `BookingForm`, so a failed request never claims the day is fully booked: the
+  time select reads "Times unavailable" and the "no tables left" notice stays hidden until a retry
+  actually returns an empty list.
+- **`utils/bookingStorage.js`** owns the `sessionStorage` record: versioned, validated on read, and
+  silent when the browser blocks storage.
 - **`BookingForm`** owns the field values, which fields the guest has visited, whether a submit has
   been attempted, and the request lifecycle.
 - **`utils/validation.js`** owns every rule as a pure function, so the rules can be unit tested and
@@ -232,9 +287,10 @@ BookingPage
 | `initializeTimes(date, api)` | Returns the slots for the date; never `undefined`, and returns `[]` if the API throws. |
 | `updateTimes(state, action)` | Handles `{ type: 'UPDATE_TIMES', times }`; unknown actions return the current state so an accidental dispatch cannot empty the dropdown. |
 
-`changeDate(date)` re-queries the API, dispatches the new list and clears/sets the load error. The
-hook is injectable (`useAvailableTimes(date, api)`), which is how the tests drive it without mocking
-modules.
+`changeDate(date)` re-queries the API, dispatches the new list, remembers the date and clears/sets the
+load error. `reload()` re-runs the last request, which powers the "Try loading the times again" button
+instead of forcing a full page refresh. The hook is injectable (`useAvailableTimes(date, api)`), which
+is how the tests drive it without mocking modules.
 
 ### Simulated availability
 
@@ -310,12 +366,16 @@ Targeted at WCAG 2.1 AA. Highlights:
   (`"Reserve a table | Little Lemon"`).
 - **Focus management**: the error summary receives focus after a failed submit, the confirmation
   heading receives focus after a successful booking, and `<main>` receives focus after a route change
-  so screen-reader users do not stay at the old scroll position.
+  so screen-reader users do not stay at the old scroll position. When a page needs a more specific
+  target it marks it with `data-autofocus` (the confirmation heading does), and `Layout` focuses that
+  element instead of `<main>`.
 - **Forms**: every control has a real `<label htmlFor>`; required fields expose `required` and
   `aria-required`; hints and errors are wired through `aria-describedby` and `aria-invalid`; optional
   fields say "(optional)" in the label itself.
 - **Announcements**: `role="alert"` for the error summary and submit failures, `role="status"` for the
   "sending…" message, the "no tables left" notice and the cancellation result.
+- The refreshed availability is announced through a polite live region ("6 times available on..."),
+  and a failed availability request uses `role="alert"` with a keyboard-reachable retry button.
 - **Disclosure menu** uses `aria-expanded` + `aria-controls` on the button and closes on `Escape`,
   which is the expected keyboard behaviour.
 - **Colour and motion**: text/background pairs meet contrast targets, focus styles are visible, and all
@@ -345,7 +405,7 @@ Mobile-first CSS with a single breakpoint system (`48rem` / `64rem`) driven by t
 ## Testing
 
 ```bash
-npm test              # all 112 tests, single run
+npm test              # all 148 tests, single run
 npm run test:watch    # interactive watch mode
 npm run test:coverage # same run + V8 coverage report in coverage/
 ```
@@ -362,23 +422,33 @@ The suite runs in `jsdom` with `@testing-library/react`, `@testing-library/jest-
 `@testing-library/user-event`. Nothing is mocked at module level: the reducer and the fake API accept
 an injected implementation, so the tests exercise the real code paths.
 
+> **Windows note.** Run the suite from a path that starts with an uppercase drive letter (`E:\...`,
+> not `e:\...`). In Vitest 5 a lowercase drive letter makes the module runner load a second copy of
+> itself, and every suite fails with `Error: Vitest failed to find the current suite` before a single
+> test runs ([vitest-dev/vitest#10692](https://github.com/vitest-dev/vitest/issues/10692)). The project
+> code is not involved.
+
 | Test file | Tests | What it covers |
 | --- | --- | --- |
 | `src/utils/validation.test.js` | 49 cases | Local date formatting/parsing (including `2026-02-31`), the 90-day window, name/email/date/time/guest rules, optional fields, whole-form validation and payload normalisation. |
 | `src/utils/bookingAPI.test.js` | 21 cases | Slot grid shape, deterministic per-date availability, malformed/past/out-of-window dates, same-day lead time, closing time, `submitAPI` accept/reject paths and `cancelAPI`. |
-| `src/hooks/useAvailableTimes.test.js` | 12 cases | `initializeTimes` (injected API, default API, throwing API), `updateTimes` reducer (replace, empty, unknown action), and the hook (initial load, date change, error handling, error recovery). |
-| `src/components/BookingForm/BookingForm.test.jsx` | 12 cases | Label association, slot options, `min`/`max` date bounds, empty submit → focused error summary with links, blur validation, quiet untouched fields, successful payload, busy state, API rejection, date change clearing the time, no-availability notice, character counter. |
+| `src/hooks/useAvailableTimes.test.js` | 14 cases | `initializeTimes` (injected API, default API, throwing API), `updateTimes` reducer (replace, empty, unknown action), and the hook (initial load, date change, date tracking, error handling, error recovery, retry with `reload`). |
+| `src/components/BookingForm/BookingForm.test.jsx` | 15 cases | Label association, slot options, `min`/`max` date bounds, empty submit → focused error summary with links, blur validation, quiet untouched fields, successful payload, busy state, API rejection, date change clearing the time, no-availability notice, failed-availability wording, character counter. |
 | `src/components/Header/Header.test.jsx` | 6 cases | Labelled navigation landmark, accessible logo link, `aria-current`, `aria-expanded`/`aria-controls` toggle, Escape-to-close, close on navigation. |
-| `src/pages/BookingPage.test.jsx` | 6 cases | Form rendering with an accessible name, slot refresh on date change, submit → confirmation (focus, reference, details), "Book another table" reset, cancel action, staying on the form when invalid. |
-| `src/App.test.jsx` | 6 cases | Route rendering (home, reservations, 404), skip link target, header navigation, per-route `document.title`. |
+| `src/pages/BookingPage.test.jsx` | 7 cases | Form rendering with an accessible name, slot refresh on date change, submit → confirmation (focus, reference, details), "Book another table" reset, cancel action, staying on the form when invalid. |
+| `src/App.test.jsx` | 8 cases | Route rendering (home, reservations, 404, confirmation redirect), skip link target, header navigation, per-route `document.title`, and focus moving to the confirmation heading through the real layout. |
+| `src/utils/bookingStorage.test.js` | 9 cases | Save/load/clear round trip, namespaced key, corrupted JSON, version mismatch, incomplete records, and a browser that throws when storage is accessed. |
+| `src/utils/siteUrl.test.js` | 11 cases | URL normalisation (missing scheme, trailing slash, sub-path, non-http input), placeholder replacement, and the social / manifest metadata that ships in `index.html`. |
+| `src/pages/ConfirmedBookingPage.test.jsx` | 6 cases | Redirect without a stored booking, stored details, survival across a remount, document title, and Book another table / cancel clearing the record. |
+| `src/components/AvailabilityError/AvailabilityError.test.jsx` | 2 cases | The alert announcement and the retry callback. |
 
 Latest coverage run (`npm run test:coverage`):
 
 ```text
-All files  |  % Stmts 97.29  |  % Branch 87.3  |  % Funcs 100  |  % Lines 97.67
+All files  |  % Stmts 96.75  |  % Branch 89.49  |  % Funcs 100  |  % Lines 97.02
 ```
 
-The uncovered lines are mostly defensive branches inside the fake API and the cancel-error path.
+The uncovered lines are defensive branches: blocked storage, a malformed `VITE_SITE_URL`, the cancel-error path and a couple of optional-prop checks.
 
 The build and the suite were also verified from a clean directory (`npm ci` → `npm run build` →
 `npm test`), which confirms the lockfile is enough to reproduce the project.
@@ -395,7 +465,7 @@ The build and the suite were also verified from a clean directory (`npm ci` → 
 | 4 | Booking state managed with `useState` / `useReducer` (+ `useEffect` where needed) | `src/components/BookingForm` (form state), `src/hooks/useAvailableTimes.js` (`useReducer`), `src/hooks/useDocumentTitle.js`, `src/components/Layout/Layout.jsx` (`useEffect`) |
 | 5 | Client-side validation with accessible error messages | `src/utils/validation.js`, `src/components/ErrorSummary`, `src/components/FormField` |
 | 6 | Availability API integration that refreshes when the date changes | `src/utils/bookingAPI.js` (`fetchAPI`), `src/hooks/useAvailableTimes.js` |
-| 7 | Booking submitted to an API and a confirmation shown on success | `src/utils/bookingAPI.js` (`submitAPI`), `src/pages/BookingPage.jsx`, `src/components/ConfirmedBooking/ConfirmedBooking.jsx` |
+| 7 | Booking submitted to an API and a confirmation shown on success | `src/utils/bookingAPI.js` (`submitAPI`), `src/pages/BookingPage.jsx`, `src/utils/bookingStorage.js`, `src/pages/ConfirmedBookingPage.jsx`, `src/components/ConfirmedBooking/ConfirmedBooking.jsx` |
 | 8 | Unit tests for the validation logic and the booking state | `src/utils/validation.test.js`, `src/hooks/useAvailableTimes.test.js`, `src/utils/bookingAPI.test.js`, plus component and page tests |
 | 9 | Styled, responsive and accessible UI | `src/styles/*.css`, the `*.module.css` next to each component, the accessibility notes above |
 
@@ -406,9 +476,13 @@ Screenshots for the submission can be taken from `/` (header + hero + specials) 
 
 ## Known limitations
 
-- **No back end.** `fetchAPI`, `submitAPI` and `cancelAPI` are simulated in the browser. Bookings are
-  not persisted, so a page reload starts from scratch, and the "confirmation email" is only described
-  in the UI. Swapping in a real API means replacing the three functions in `utils/bookingAPI.js`.
+- **No back end.** `fetchAPI`, `submitAPI` and `cancelAPI` are simulated in the browser. The accepted
+  booking only lives in `sessionStorage`, so the confirmation survives a reload of that tab but not a
+  new tab, another device or a cleared session; the "confirmation email" is described in the UI only.
+  Swapping in a real API means replacing the three functions in `utils/bookingAPI.js` and the record
+  helper in `utils/bookingStorage.js`.
+- **The social tags are static.** `og:title` / `og:description` describe the restaurant, not the current
+  route; per-route previews would need server-side rendering or a prerender step.
 - **Availability is synthetic.** Slots are derived from a hash of the date, not from a reservation
   database, and the 15-minute hold and cancellation policies are copy only.
 - **The mobile menu is a disclosure, not a modal.** It does not trap focus or lock scrolling, and it is

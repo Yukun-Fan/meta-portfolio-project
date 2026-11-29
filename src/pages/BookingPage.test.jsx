@@ -1,10 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it } from 'vitest';
 import BookingPage from './BookingPage.jsx';
+import ConfirmedBookingPage from './ConfirmedBookingPage.jsx';
 import { bookingReference } from '../components/ConfirmedBooking/ConfirmedBooking.jsx';
 import { fetchAPI } from '../utils/bookingAPI.js';
+import { loadBooking } from '../utils/bookingStorage.js';
 import { addDays, formatDateLabel, formatTimeLabel, toISODate } from '../utils/validation.js';
 
 const BOOKING_DATE = (() => {
@@ -22,7 +24,10 @@ function renderPage() {
   const user = userEvent.setup();
   render(
     <MemoryRouter initialEntries={['/reservations']}>
-      <BookingPage />
+      <Routes>
+        <Route path="/reservations" element={<BookingPage />} />
+        <Route path="/reservations/confirmed" element={<ConfirmedBookingPage />} />
+      </Routes>
     </MemoryRouter>,
   );
   return user;
@@ -40,6 +45,10 @@ async function completeReservation(user) {
 }
 
 describe('BookingPage', () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+  });
+
   it('offers the booking form with the page heading as its label', () => {
     renderPage();
 
@@ -78,6 +87,22 @@ describe('BookingPage', () => {
     expect(screen.getByText(/thank you, taylor reid/i)).toBeInTheDocument();
   });
 
+  it('stores the confirmed booking for the current tab', async () => {
+    const user = renderPage();
+
+    await completeReservation(user);
+    await screen.findByRole('heading', { name: /your table is confirmed/i });
+
+    expect(loadBooking()).toMatchObject({
+      firstName: 'Taylor',
+      lastName: 'Reid',
+      email: 'taylor@example.com',
+      date: BOOKING_DATE,
+      time: SLOTS[0],
+      guests: 2,
+    });
+  });
+
   it('returns to an empty form when the guest books another table', async () => {
     const user = renderPage();
 
@@ -91,6 +116,7 @@ describe('BookingPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/first name/i)).toHaveValue('');
     expect(screen.getByLabelText(/choose time/i)).toHaveValue('');
+    expect(loadBooking()).toBeNull();
   });
 
   it('lets the guest cancel the reservation from the confirmation screen', async () => {
@@ -107,6 +133,7 @@ describe('BookingPage', () => {
     expect(
       screen.queryByRole('button', { name: /cancel this reservation/i }),
     ).not.toBeInTheDocument();
+    expect(loadBooking()).toBeNull();
   });
 
   it('keeps the guest on the form when required details are missing', async () => {
@@ -119,5 +146,6 @@ describe('BookingPage', () => {
     expect(
       screen.queryByRole('heading', { name: /your table is confirmed/i }),
     ).not.toBeInTheDocument();
+    expect(loadBooking()).toBeNull();
   });
 });

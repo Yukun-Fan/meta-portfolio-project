@@ -1,0 +1,151 @@
+<!doctype html>
+<!--
+  Source for `public/og-image.png` (1200x630 Open Graph card).
+
+  Regenerate after changing the copy or the palette:
+    chrome --headless --hide-scrollbars --window-size=1200,630 \
+      --screenshot=public/og-image.png tools/og-image.html
+  (use the full path to chrome.exe on Windows; the fonts below are system
+  fonts on purpose so the card renders without the Google Fonts CDN).
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Little Lemon - social card</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        margin: 0;
+        overflow: hidden;
+      }
+
+      body {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: 0 360px 0 88px;
+        background:
+          radial-gradient(circle at 82% 18%, rgba(244, 206, 20, 0.18), transparent 46%),
+          linear-gradient(135deg, #34443f 0%, #495e57 100%);
+        color: #edefee;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      }
+
+      .content {
+        position: relative;
+        z-index: 2;
+      }
+
+      .eyebrow {
+        margin: 0 0 18px;
+        color: #f4ce14;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 104px;
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        color: #ffffff;
+      }
+
+      .rule {
+        width: 128px;
+        height: 8px;
+        margin: 26px 0 28px;
+        border-radius: 999px;
+        background-color: #f4ce14;
+      }
+
+      .tagline {
+        max-width: 660px;
+        margin: 0;
+        font-size: 29px;
+        line-height: 1.4;
+      }
+
+      .footer {
+        margin: 34px 0 0;
+        font-size: 21px;
+        letter-spacing: 0.02em;
+        color: #fbdabb;
+      }
+
+      /* Decorative citrus plate, clipped by the card edge. */
+      .plate {
+        position: absolute;
+        top: 50%;
+        right: -120px;
+        width: 520px;
+        height: 520px;
+        border-radius: 50%;
+        background-color: #edefee;
+        transform: translateY(-50%);
+        box-shadow: 0 40px 120px rgba(0, 0, 0, 0.32);
+      }
+
+      .lemon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 34% 30%, #ffe873, #f4ce14 62%, #d9b60e 100%);
+        transform: translate(-50%, -50%);
+      }
+
+      .slice {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 168px;
+        height: 168px;
+        border: 12px solid #ee9972;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .leaf {
+        position: absolute;
+        top: 118px;
+        right: 96px;
+        width: 96px;
+        height: 54px;
+        border-radius: 0 100% 0 100%;
+        background-color: #495e57;
+        transform: rotate(-18deg);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="content">
+      <p class="eyebrow">Chicago &middot; Est. 2003</p>
+      <h1>Little Lemon</h1>
+      <div class="rule"></div>
+      <p class="tagline">
+        Family owned Mediterranean restaurant. Check live availability and book a table in under a
+        minute.
+      </p>
+      <p class="footer">littlelemon.example &middot; (312) 555-0198</p>
+    </div>
+
+    <div class="plate">
+      <div class="leaf"></div>
+      <div class="lemon"></div>
+      <div class="slice"></div>
+    </div>
+  </body>
+</html>

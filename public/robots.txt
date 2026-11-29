@@ -1,0 +1,4 @@
+# Little Lemon table booking app
+# Everything is public: there are no private sections and no crawl traps.
+User-agent: *
+Allow: /

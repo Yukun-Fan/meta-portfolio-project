@@ -103,7 +103,6 @@ describe('useAvailableTimes', () => {
     expect(result.current.availableTimes).toEqual([]);
     expect(result.current.error).toBe(LOAD_TIMES_ERROR);
   });
-
   it('clears a previous error after a successful reload', () => {
     const api = vi.fn().mockReturnValue(['18:00']);
     const { result } = renderHook(() => useAvailableTimes('2026-12-24', api));
@@ -121,6 +120,45 @@ describe('useAvailableTimes', () => {
       result.current.changeDate('2026-12-26');
     });
 
+    expect(result.current.error).toBeNull();
+  });
+
+
+
+  it('exposes the date the current slots belong to', () => {
+    const api = vi.fn().mockReturnValue(['18:00']);
+    const { result } = renderHook(() => useAvailableTimes('2026-12-24', api));
+
+    expect(result.current.date).toBe('2026-12-24');
+
+    act(() => {
+      result.current.changeDate('2026-12-27');
+    });
+
+    expect(result.current.date).toBe('2026-12-27');
+  });
+
+  it('retries the date that failed instead of the initial one', () => {
+    const api = vi
+      .fn()
+      .mockReturnValueOnce(['18:00'])
+      .mockImplementationOnce(() => {
+        throw new Error('offline');
+      })
+      .mockReturnValueOnce(['20:00', '20:30']);
+    const { result } = renderHook(() => useAvailableTimes('2026-12-24', api));
+
+    act(() => {
+      result.current.changeDate('2026-12-25');
+    });
+    expect(result.current.error).toBe(LOAD_TIMES_ERROR);
+
+    act(() => {
+      result.current.reload();
+    });
+
+    expect(api).toHaveBeenLastCalledWith('2026-12-25');
+    expect(result.current.availableTimes).toEqual(['20:00', '20:30']);
     expect(result.current.error).toBeNull();
   });
 });

@@ -48,18 +48,29 @@ export function updateTimes(state, action) {
  *
  * @param {string} [initialDate] defaults to today
  * @param {(date: string) => string[]} [api] defaults to the fake `fetchAPI`
+ * @returns {{
+ *   availableTimes: string[],
+ *   changeDate: (date: string) => void,
+ *   reload: () => void,
+ *   date: string,
+ *   error: string|null,
+ * }} `reload` retries the last requested date, `date` is the one the slots
+ *   belong to and `error` is set when the API throws.
  */
 export function useAvailableTimes(initialDate = toISODate(), api = fetchAPI) {
   const [availableTimes, dispatch] = useReducer(updateTimes, initialDate, (date) =>
     initializeTimes(date, api),
   );
+  const [date, setDate] = useState(initialDate);
   const [error, setError] = useState(null);
 
-  /** Loads the slots for a new date; used by the date input's onChange. */
+  /** Loads the slots for a date; used by the date input's onChange. */
   const changeDate = useCallback(
-    (date) => {
+    (nextDate) => {
+      setDate(nextDate);
+
       try {
-        const times = api(date);
+        const times = api(nextDate);
         dispatch({ type: UPDATE_TIMES, times: Array.isArray(times) ? times : [] });
         setError(null);
       } catch {
@@ -70,7 +81,10 @@ export function useAvailableTimes(initialDate = toISODate(), api = fetchAPI) {
     [api],
   );
 
-  return { availableTimes, changeDate, error };
+  /** Retries the date that failed, so the guest never has to reload the page. */
+  const reload = useCallback(() => changeDate(date), [changeDate, date]);
+
+  return { availableTimes, changeDate, reload, date, error };
 }
 
 export default useAvailableTimes;

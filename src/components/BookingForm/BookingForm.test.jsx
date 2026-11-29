@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import BookingForm, { FIELD_IDS } from './BookingForm.jsx';
-import { addDays, maxBookingDate, toISODate } from '../../utils/validation.js';
+import { addDays, formatDateLabel, maxBookingDate, toISODate } from '../../utils/validation.js';
 
 const FUTURE_DATE = toISODate(addDays(new Date(), 7));
 const OTHER_DATE = toISODate(addDays(new Date(), 9));
@@ -185,6 +185,14 @@ describe('BookingForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('does not claim the day is fully booked when the availability request failed', () => {
+    renderForm({ availableTimes: [], availabilityFailed: true });
+
+    expect(screen.getByRole('option', { name: /times unavailable/i })).toBeInTheDocument();
+    expect(screen.queryByText(/we have no tables left on/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/no tables available/i)).not.toBeInTheDocument();
+  });
+
   it('counts the characters typed into the special requests box', async () => {
     const user = userEvent.setup();
     renderForm();
@@ -192,5 +200,19 @@ describe('BookingForm', () => {
     await user.type(screen.getByLabelText(/special requests/i), 'Window');
 
     expect(screen.getByText(/^6\/200 characters/i)).toBeInTheDocument();
+  });
+
+  it('announces how many times are still open for the chosen day', () => {
+    renderForm();
+
+    expect(
+      screen.getByText(`3 times available on ${formatDateLabel(FUTURE_DATE)}.`),
+    ).toBeInTheDocument();
+  });
+
+  it('switches to the singular when only one time is left', () => {
+    renderForm({ availableTimes: ['19:00'] });
+
+    expect(screen.getByText(/^1 time available on/i)).toBeInTheDocument();
   });
 });

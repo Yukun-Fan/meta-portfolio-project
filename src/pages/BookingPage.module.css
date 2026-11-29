@@ -46,17 +46,6 @@
   color: var(--ll-ink-soft);
 }
 
-.loadError {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--ll-danger);
-  border-radius: var(--radius-md);
-  background-color: var(--ll-danger-bg);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--ll-danger-ink);
-}
-
 .aside {
   display: flex;
   flex-direction: column;

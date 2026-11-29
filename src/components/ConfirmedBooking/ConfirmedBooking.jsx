@@ -25,8 +25,12 @@ const OCCASION_LABELS = {
  *
  * The heading receives focus on mount so keyboard and screen-reader users land
  * on the confirmation instead of staying at the (now unmounted) submit button.
+ *
+ * @param {{ booking: object, onBookAnother: () => void, onCancelled?: () => void }} props
+ * `onCancelled` runs after the API confirms the cancellation, so the page can
+ * forget the stored record.
  */
-export default function ConfirmedBooking({ booking, onBookAnother }) {
+export default function ConfirmedBooking({ booking, onBookAnother, onCancelled }) {
   const headingRef = useRef(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelled, setCancelled] = useState(false);
@@ -44,6 +48,7 @@ export default function ConfirmedBooking({ booking, onBookAnother }) {
       const done = await cancelAPI();
       if (done) {
         setCancelled(true);
+        onCancelled?.();
       } else {
         setCancelError(`We could not cancel online. Please call us on ${PHONE_NUMBER}.`);
       }
@@ -62,7 +67,13 @@ export default function ConfirmedBooking({ booking, onBookAnother }) {
         <p className={styles.badge} aria-hidden="true">
           &#10003;
         </p>
-        <h1 id="confirmation-heading" className={styles.heading} tabIndex={-1} ref={headingRef}>
+        <h1
+          id="confirmation-heading"
+          className={styles.heading}
+          tabIndex={-1}
+          data-autofocus
+          ref={headingRef}
+        >
           Your table is confirmed
         </h1>
         <p className={styles.lead}>
@@ -157,4 +168,6 @@ ConfirmedBooking.propTypes = {
     specialRequest: PropTypes.string,
   }).isRequired,
   onBookAnother: PropTypes.func.isRequired,
+  /** Called after a successful cancellation so the caller can clear its record. */
+  onCancelled: PropTypes.func,
 };

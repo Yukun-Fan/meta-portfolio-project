@@ -1,0 +1,34 @@
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--ll-danger);
+  border-radius: var(--radius-md);
+  background-color: var(--ll-danger-bg);
+}
+
+.message {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ll-danger-ink);
+}
+
+.action {
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+/* Two classes so the sizing wins over the shared `.btn` rules in global.css. */
+.banner .action {
+  border-color: var(--ll-danger-ink);
+  color: var(--ll-danger-ink);
+}
+
+.banner .action:hover:not(:disabled) {
+  background-color: var(--ll-white);
+}
