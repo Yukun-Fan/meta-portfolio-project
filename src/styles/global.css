@@ -25,6 +25,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* The app shell always fills the viewport so short pages do not bounce. */
+#root {
+  min-height: 100vh;
+}
+
 h1,
 h2,
 h3,
@@ -121,11 +126,6 @@ a:hover {
   }
 }
 
-.section-title {
-  margin-bottom: var(--space-5);
-  font-size: var(--text-2xl);
-}
-
 .section-subtitle {
   max-width: 60ch;
   margin: 0 auto var(--space-6);
@@ -174,15 +174,6 @@ a:hover {
 
 .btn--primary:hover:not(:disabled) {
   background-color: var(--ll-yellow-600);
-}
-
-.btn--secondary {
-  background-color: var(--ll-green);
-  color: var(--ll-white);
-}
-
-.btn--secondary:hover:not(:disabled) {
-  background-color: var(--ll-green-900);
 }
 
 .btn--ghost {

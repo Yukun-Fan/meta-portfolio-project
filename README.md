@@ -156,7 +156,6 @@ meta-portfolio-project/
 └── src/
     ├── main.jsx                # Entry point: StrictMode + BrowserRouter
     ├── App.jsx                 # Route table (layout route + 3 pages)
-    ├── App.css                 # Page-level helper styles
     ├── setupTests.js           # jest-dom matchers + cleanup
     ├── assets/                 # 6 hand-written SVG illustrations
     │   ├── logo.svg
@@ -187,7 +186,7 @@ meta-portfolio-project/
     │   └── NotFound.jsx
     ├── styles/
     │   ├── variables.css       # Design tokens (colour, spacing, typography)
-    │   └── global.css          # Reset, typography, buttons, utilities
+    │   └── global.css          # Reset, app shell, typography, buttons, utilities
     └── utils/
         ├── validation.js             # Pure validators, date/time helpers (+ test)
         └── bookingAPI.js             # fetchAPI / submitAPI / cancelAPI (+ test)

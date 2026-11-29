@@ -3,7 +3,6 @@ import Layout from './components/Layout/Layout.jsx';
 import BookingPage from './pages/BookingPage.jsx';
 import Home from './pages/Home.jsx';
 import NotFound from './pages/NotFound.jsx';
-import './App.css';
 
 /**
  * Route table.

@@ -15,7 +15,6 @@ import { maxBookingDate, parseISODate, toISODate } from './validation.js';
 export const OPENING_HOUR = 17; // 5:00 PM
 export const CLOSING_HOUR = 22; // 10:00 PM
 export const SLOT_INTERVAL_MINUTES = 30;
-export const SERVICE_DAYS_AHEAD = 90;
 
 /** Every slot the kitchen can serve, before availability is applied. */
 export const ALL_SLOTS = buildSlots(OPENING_HOUR, CLOSING_HOUR, SLOT_INTERVAL_MINUTES);
